@@ -6,6 +6,7 @@ export interface DeliveryOption {
 
 export interface Product {
   id: string;
+  slug?: string;
   name: string;
   brand: string;
   sku?: string;
@@ -18,6 +19,8 @@ export interface Product {
   unitText?: string;
   badge?: string;
   category: 'electro' | 'supermercado' | 'flash' | 'hogar';
+  categorySlug?: string;
+  subcategorySlug?: string;
   inStock?: boolean;
   stock?: number;
   soldBy?: string;
@@ -54,9 +57,22 @@ export interface FlashDeal {
 
 export interface NavCategory {
   id: string;
+  slug: string;
   name: string;
   icon?: string;
   badge?: string;
   link?: string;
+}
+
+export interface SubcategoryDefinition {
+  slug: string;
+  name: string;
+}
+
+export interface CategoryDefinition {
+  slug: string;
+  name: string;
+  storeType: 'supermercado' | 'electrohogar';
+  subcategories: SubcategoryDefinition[];
 }
 

@@ -8,7 +8,6 @@ import { CommonModule } from '@angular/common';
 })
 export class PromoImagesComponent {
   protected readonly promoImages = [
-    '/hero/promo-images/FRANJA-NAVIDAD-M-22NOV-AA.webp',
-    '/hero/promo-images/FRANJA-CANASTAS-NAVIDAD-HP-M-NOV2026-A.webp',
+    'https://plazavea.vteximg.com.br/arquivos/FRANJA-HP-D-VERANEA-PV-DIC2026.webp?v=639319233491730000',
   ];
 }

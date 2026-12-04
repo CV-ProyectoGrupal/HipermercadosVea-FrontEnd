@@ -21,4 +21,3 @@ export class ChevronDownIconComponent {
   readonly fill = input<string>('none');
   readonly iconClass = input<string>('');
 }
-

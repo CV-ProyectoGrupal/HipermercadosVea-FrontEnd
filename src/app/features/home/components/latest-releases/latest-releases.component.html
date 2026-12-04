@@ -2,10 +2,9 @@
   <h3 class="text-lg sm:text-2xl font-medium text-neutral-900 tracking-tight mb-4">
     Últimos lanzamientos
   </h3>
-  <div class="grid grid-cols-3 gap-4 w-full">
-    @for (image of images; track image) {
-      <img [src]="image" alt="" class="w-full aspect-[2/1] object-cover rounded-lg" />
-    }
-  </div>
+  <app-carousel [items]="images" [perPage]="5">
+    <ng-template let-image>
+      <img [src]="image" alt="" class="w-full aspect-2/3 object-cover" />
+    </ng-template>
+  </app-carousel>
 </section>
-

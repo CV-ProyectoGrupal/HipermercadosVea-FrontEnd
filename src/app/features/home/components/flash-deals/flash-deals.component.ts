@@ -1,10 +1,11 @@
 import { Component, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MOCK_FLASH_DEAL } from '../../../../core/mocks/plaza-vea.mock';
+import { ClockIconComponent } from '../../../../shared/icons/clock-icon/clock-icon.component';
 
 @Component({
   selector: 'app-flash-deals',
-  imports: [CommonModule],
+  imports: [CommonModule, ClockIconComponent],
   templateUrl: './flash-deals.component.html',
 })
 export class FlashDealsComponent implements OnInit, OnDestroy {
@@ -55,4 +56,3 @@ export class FlashDealsComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 }
-

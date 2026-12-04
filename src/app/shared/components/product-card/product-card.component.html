@@ -1,14 +1,16 @@
-<div class="border border-neutral-200 rounded-lg p-3 hover:shadow-md transition">
-  <a [routerLink]="['/product', product.id]" class="block">
+<div class="border border-neutral-200 rounded-sm p-3 hover:shadow-md transition mb-2">
+  <a [routerLink]="['/', productSlug, 'p']" (click)="onSelectProduct()" class="block">
     <img
       [src]="product.imageUrl"
       [alt]="product.name"
       class="w-full aspect-square object-contain mb-2 bg-neutral-50"
     />
   </a>
-  <span class="text-xs font-medium text-neutral-600 uppercase">{{ product.brand }}</span>
-  <a [routerLink]="['/product', product.id]" class="block">
-    <h4 class="text-sm font-medium text-neutral-800 line-clamp-2 min-h-8 mb-4">{{ product.name }}</h4>
+  <span class="text-xs font-medium text-neutral-600">{{ product.brand }}</span>
+  <a [routerLink]="['/', productSlug, 'p']" (click)="onSelectProduct()" class="block">
+    <h4 class="text-sm font-medium text-neutral-800 line-clamp-2 min-h-8 mb-4">
+      {{ product.name }}
+    </h4>
   </a>
   <p class="text-xs text-neutral-400 line-through">
     Reg: S/ {{ product.regularPrice | number: '1.2-2' }}

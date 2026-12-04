@@ -1,0 +1,28 @@
+<div class="overflow-hidden">
+  <div
+    class="flex transition-transform duration-300"
+    [style.transform]="'translateX(-' + page() * 100 + '%)'"
+  >
+    @for (item of items; track $index) {
+      <div class="shrink-0 pr-2" [style.width.%]="100 / perView()">
+        <ng-container *ngTemplateOutlet="itemTemplate; context: { $implicit: item }" />
+      </div>
+    }
+  </div>
+</div>
+
+@if (dots().length > 1) {
+  <div class="flex justify-center gap-1 mt-4">
+    @for (dot of dots(); track dot) {
+      <button
+        type="button"
+        class="w-2.5 h-2.5 rounded-full transition-colors"
+        [class.bg-red-600]="dot === page()"
+        [class.bg-neutral-300]="dot !== page()"
+        [attr.aria-label]="'Ir a la página ' + (dot + 1)"
+        [attr.aria-current]="dot === page() ? 'true' : null"
+        (click)="page.set(dot)"
+      ></button>
+    }
+  </div>
+}

@@ -2,9 +2,9 @@
   <h3 class="text-2xl font-medium text-neutral-900 tracking-tight mb-4">
     Lo mejor de Apple
   </h3>
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-    @for (product of products; track product.id) {
+  <app-carousel [items]="products" [perPage]="6" [perPageMobile]="2">
+    <ng-template let-product>
       <app-product-card [product]="product" />
-    }
-  </div>
+    </ng-template>
+  </app-carousel>
 </section>

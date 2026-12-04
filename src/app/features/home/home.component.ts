@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { StoreContextService } from '../../core/services/store-context.service';
 import { HeroBannerComponent } from './components/hero-banner/hero-banner.component';
 import { DepartmentCardsComponent } from './components/department-cards/department-cards.component';
 import { PromoImagesComponent } from './components/promo-images/promo-images.component';
@@ -30,4 +31,10 @@ import { SeoContentComponent } from './components/seo-content/seo-content.compon
   ],
   templateUrl: './home.component.html',
 })
-export class HomeComponent {}
+export class HomeComponent implements OnInit {
+  private readonly storeContext = inject(StoreContextService);
+
+  ngOnInit() {
+    this.storeContext.clearStore();
+  }
+}

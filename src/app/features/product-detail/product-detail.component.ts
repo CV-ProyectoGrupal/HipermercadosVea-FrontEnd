@@ -2,23 +2,33 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
+import { StoreContextService } from '../../core/services/store-context.service';
 import { Product } from '../../core/models/plaza-vea.model';
+import { HomeIconComponent } from '../../shared/icons/home-icon/home-icon.component';
+import { ChevronDownIconComponent } from '../../shared/icons/chevron-down-icon/chevron-down-icon.component';
+import { DeliveryIconComponent } from '../../shared/icons/delivery-icon/delivery-icon.component';
 import {
-  MOCK_ELECTRO_PRODUCTS,
-  MOCK_SUPERMARKET_PRODUCTS,
+  findCategoryBySlug,
+  findProductBySlugOrId,
 } from '../../core/mocks/plaza-vea.mock';
 
 const CATEGORY_LABELS: Record<Product['category'], string> = {
-  electro: 'Electro y Tecnología',
+  electro: 'Electro y Hogar',
   supermercado: 'Supermercado',
   flash: 'Ofertas',
   hogar: 'Hogar y Muebles',
 };
 
+const CATEGORY_SLUGS: Record<Product['category'], string> = {
+  electro: 'electro-y-hogar',
+  supermercado: 'supermercado',
+  flash: 'ofertas',
+  hogar: 'hogar',
+};
+
 const DEFAULT_SELLER_INFO: Partial<Product> = {
   soldBy: 'VITAPOINT',
-  sellerBusinessName:
-    'BLUE CR TRADING SOCIEDAD ANONIMA CERRADA - BLUE CR TRADING S.A.C.',
+  sellerBusinessName: 'BLUE CR TRADING SOCIEDAD ANONIMA CERRADA - BLUE CR TRADING S.A.C.',
   sellerRuc: '20515391500',
   deliveryOptions: [
     { type: 'Delivery programado', fromPrice: 6.9 },
@@ -31,9 +41,8 @@ const DEFAULT_SELLER_INFO: Partial<Product> = {
     'Te devolvemos el 1% de toda tu compra pagando con tus tarjetas de crédito o débito Sip.',
 };
 
-function findProduct(id: string | null): Product | null {
-  const all = [...MOCK_ELECTRO_PRODUCTS, ...MOCK_SUPERMARKET_PRODUCTS];
-  const base = !id ? (all[0] ?? null) : (all.find((p) => p.id === id) ?? all[0] ?? null);
+function resolveProduct(slugOrId: string | null): Product | null {
+  const base = findProductBySlugOrId(slugOrId);
   if (!base) return null;
   return {
     ...DEFAULT_SELLER_INFO,
@@ -45,12 +54,13 @@ function findProduct(id: string | null): Product | null {
 
 @Component({
   selector: 'app-product-detail',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, HomeIconComponent, ChevronDownIconComponent, DeliveryIconComponent],
   templateUrl: './product-detail.component.html',
 })
 export class ProductDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   protected readonly cartService = inject(CartService);
+  private readonly storeContext = inject(StoreContextService);
 
   protected readonly product = signal<Product | null>(null);
   protected readonly selectedImage = signal<string>('');
@@ -69,16 +79,36 @@ export class ProductDetailComponent implements OnInit {
     return base / this.cuotas();
   });
 
+  protected readonly categorySlug = computed(() => {
+    const p = this.product();
+    if (!p) return '';
+    return p.categorySlug ?? CATEGORY_SLUGS[p.category];
+  });
+
   protected readonly categoryLabel = computed(() => {
     const p = this.product();
-    return p ? CATEGORY_LABELS[p.category] : '';
+    if (!p) return '';
+    const cat = findCategoryBySlug(p.categorySlug ?? null);
+    return cat?.name ?? CATEGORY_LABELS[p.category];
+  });
+
+  protected readonly subcategoryLabel = computed(() => {
+    const p = this.product();
+    if (!p?.subcategorySlug) return '';
+    const cat = findCategoryBySlug(p.categorySlug ?? null);
+    return cat?.subcategories.find((s) => s.slug === p.subcategorySlug)?.name ?? '';
   });
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
-    const p = findProduct(id);
-    this.product.set(p);
-    if (p) this.selectedImage.set(p.images?.[0] ?? p.imageUrl);
+    this.route.paramMap.subscribe((params) => {
+      const slugOrId = params.get('slug') ?? params.get('id');
+      const p = resolveProduct(slugOrId);
+      this.product.set(p);
+      if (p) {
+        this.selectedImage.set(p.images?.[0] ?? p.imageUrl);
+        this.storeContext.setFromProduct(p);
+      }
+    });
   }
 
   discountOf(price: number): number {

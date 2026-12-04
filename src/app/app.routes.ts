@@ -19,21 +19,49 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'search',
+    loadComponent: () =>
+      import('./features/products/products.component').then(
+        (m) => m.ProductsComponent,
+      ),
+  },
+  {
+    path: 'catalog',
+    redirectTo: 'search',
+  },
+  {
     path: 'catalogo',
+    redirectTo: 'search',
+  },
+  {
+    path: 'productos',
+    redirectTo: 'search',
+  },
+  {
+    path: 'supermercado',
     loadComponent: () =>
-      import('./features/products/products.component').then(
-        (m) => m.ProductsComponent,
+      import('./features/store-home/store-home.component').then(
+        (m) => m.StoreHomeComponent,
+      ),
+    data: { title: 'Home del Supermercado', store: 'supermercado' },
+  },
+  {
+    path: 'electro-y-hogar',
+    loadComponent: () =>
+      import('./features/store-home/store-home.component').then(
+        (m) => m.StoreHomeComponent,
+      ),
+    data: { title: 'Home de Electro y Hogar', store: 'electrohogar' },
+  },
+  {
+    path: ':slug/p',
+    loadComponent: () =>
+      import('./features/product-detail/product-detail.component').then(
+        (m) => m.ProductDetailComponent,
       ),
   },
   {
-    path: 'catalogo/:category',
-    loadComponent: () =>
-      import('./features/products/products.component').then(
-        (m) => m.ProductsComponent,
-      ),
-  },
-  {
-    path: 'categoria/:category',
+    path: ':category/:subcategory',
     loadComponent: () =>
       import('./features/products/products.component').then(
         (m) => m.ProductsComponent,
@@ -45,14 +73,6 @@ export const routes: Routes = [
       import('./features/products/products.component').then(
         (m) => m.ProductsComponent,
       ),
-  },
-  {
-    path: 'catalog',
-    redirectTo: 'catalogo',
-  },
-  {
-    path: 'productos',
-    redirectTo: 'catalogo',
   },
   {
     path: '**',

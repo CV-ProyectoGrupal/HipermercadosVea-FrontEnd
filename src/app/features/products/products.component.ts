@@ -1,31 +1,41 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { combineLatest } from 'rxjs';
 import { Product } from '../../core/models/plaza-vea.model';
-import { MOCK_CATALOG_PRODUCTS } from '../../core/mocks/plaza-vea.mock';
+import {
+  findCategoryBySlug,
+  getAllCatalogProducts,
+  MOCK_CATEGORIES,
+} from '../../core/mocks/plaza-vea.mock';
+import { StoreContextService } from '../../core/services/store-context.service';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
-
-const CATEGORY_OPTIONS: { id: string; label: string }[] = [
-  { id: 'all', label: 'Todos' },
-  { id: 'supermercado', label: 'Supermercado' },
-  { id: 'electrohogar', label: 'Electro y Hogar' },
-  { id: 'electro', label: 'Electro y Tecnología' },
-  { id: 'hogar', label: 'Hogar y Muebles' },
-  { id: 'flash', label: 'Ofertas' },
-];
 
 const SLUG_TO_CATEGORY: Record<string, string> = {
   all: 'all',
   todos: 'all',
   catalogo: 'all',
   supermercado: 'supermercado',
-  electro: 'electro',
-  electrohogar: 'electrohogar',
-  'electro-hogar': 'electrohogar',
+  electro: 'electro-y-hogar',
+  electrohogar: 'electro-y-hogar',
+  'electro-hogar': 'electro-y-hogar',
+  'electro-y-hogar': 'electro-y-hogar',
   hogar: 'hogar',
-  ofertas: 'flash',
-  flash: 'flash',
+  deportes: 'deportes',
+  tecnologia: 'tecnologia',
+  moda: 'moda',
+  belleza: 'belleza',
+  'mundo-infantil': 'mundo-infantil',
+  mascotas: 'mascotas',
+  ofertas: 'ofertas',
+  flash: 'ofertas',
 };
+
+const normalizeText = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 const PRICE_RANGES: { id: string; label: string }[] = [
   { id: 'all', label: 'Todos los precios' },
@@ -35,6 +45,28 @@ const PRICE_RANGES: { id: string; label: string }[] = [
   { id: '100+', label: 'Más de S/ 100' },
 ];
 
+function matchesCategory(p: Product, cat: string, subcat: string | null): boolean {
+  if (cat === 'all') return true;
+  if (cat === 'electro-y-hogar') {
+    const isElectroHogar =
+      p.category === 'electro' ||
+      p.category === 'hogar' ||
+      p.categorySlug === 'electro-y-hogar' ||
+      p.categorySlug === 'deportes' ||
+      p.categorySlug === 'tecnologia' ||
+      p.categorySlug === 'hogar';
+    if (!isElectroHogar) return false;
+  } else if (cat === 'supermercado') {
+    if (p.category !== 'supermercado' && p.categorySlug !== 'supermercado') return false;
+  } else if (cat === 'ofertas') {
+    if (p.category !== 'flash' && (p.discountPercentage ?? 0) < 20) return false;
+  } else if (p.categorySlug !== cat && p.category !== cat) {
+    return false;
+  }
+  if (subcat && p.subcategorySlug !== subcat) return false;
+  return true;
+}
+
 @Component({
   selector: 'app-products',
   imports: [CommonModule, RouterLink, ProductCardComponent],
@@ -42,9 +74,13 @@ const PRICE_RANGES: { id: string; label: string }[] = [
 })
 export class ProductsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly storeContext = inject(StoreContextService);
 
-  protected readonly allProducts = MOCK_CATALOG_PRODUCTS;
+  protected readonly allProducts = getAllCatalogProducts();
+  protected readonly navCategories = MOCK_CATEGORIES;
   protected readonly selectedCategory = signal<string>('all');
+  protected readonly selectedSubcategory = signal<string | null>(null);
   protected readonly selectedBrands = signal<Set<string>>(new Set());
   protected readonly selectedDiscount = signal<number>(0);
   protected readonly onlyInStock = signal(false);
@@ -53,52 +89,40 @@ export class ProductsComponent implements OnInit {
   protected readonly searchQuery = signal<string>('');
   protected readonly visibleCount = signal<number>(12);
 
-  protected readonly categoryOptions = CATEGORY_OPTIONS;
   protected readonly priceRanges = PRICE_RANGES;
 
-  protected readonly categories = computed(() => {
-    const counts = new Map<string, number>();
-    for (const p of this.allProducts) {
-      counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
-    }
-    const electrohogarCount =
-      (counts.get('electro') ?? 0) + (counts.get('hogar') ?? 0);
-    return CATEGORY_OPTIONS.map((c) => {
-      let count = 0;
-      if (c.id === 'all') count = this.allProducts.length;
-      else if (c.id === 'electrohogar') count = electrohogarCount;
-      else count = counts.get(c.id) ?? 0;
-      return { ...c, count };
-    }).filter((c) => c.id === 'all' || c.count > 0);
+  protected readonly activeCategoryDef = computed(() =>
+    findCategoryBySlug(this.selectedCategory() === 'all' ? null : this.selectedCategory()),
+  );
+
+  protected readonly subcategories = computed(
+    () => this.activeCategoryDef()?.subcategories ?? [],
+  );
+
+  protected readonly subcategoryLabel = computed(() => {
+    const sub = this.selectedSubcategory();
+    if (!sub) return '';
+    return this.subcategories().find((s) => s.slug === sub)?.name ?? sub;
   });
 
   protected readonly availableBrands = computed(() => {
     const cat = this.selectedCategory();
-    const base =
-      cat === 'all'
-        ? this.allProducts
-        : cat === 'electrohogar'
-          ? this.allProducts.filter(
-              (p) => p.category === 'electro' || p.category === 'hogar',
-            )
-          : this.allProducts.filter((p) => p.category === cat);
+    const subcat = this.selectedSubcategory();
+    const base = this.allProducts.filter((p) => matchesCategory(p, cat, subcat));
     return [...new Set(base.map((p) => p.brand))].sort();
   });
 
   protected readonly filteredProducts = computed<Product[]>(() => {
     const cat = this.selectedCategory();
+    const subcat = this.selectedSubcategory();
     const brands = this.selectedBrands();
     const minDiscount = this.selectedDiscount();
     const onlyStock = this.onlyInStock();
     const price = this.priceRange();
-    const q = this.searchQuery().trim().toLowerCase();
+    const q = normalizeText(this.searchQuery().trim());
 
     let list = this.allProducts.filter((p) => {
-      if (cat === 'electrohogar') {
-        if (p.category !== 'electro' && p.category !== 'hogar') return false;
-      } else if (cat !== 'all' && p.category !== cat) {
-        return false;
-      }
+      if (!matchesCategory(p, cat, subcat)) return false;
       if (brands.size && !brands.has(p.brand)) return false;
       if (minDiscount && (p.discountPercentage ?? 0) < minDiscount) return false;
       if (onlyStock && !p.inStock) return false;
@@ -107,7 +131,7 @@ export class ProductsComponent implements OnInit {
       if (price === '25-50' && !(val >= 25 && val < 50)) return false;
       if (price === '50-100' && !(val >= 50 && val < 100)) return false;
       if (price === '100+' && !(val >= 100)) return false;
-      if (q && !`${p.name} ${p.brand}`.toLowerCase().includes(q)) return false;
+      if (q && !normalizeText(`${p.name} ${p.brand}`).includes(q)) return false;
       return true;
     });
 
@@ -139,29 +163,34 @@ export class ProductsComponent implements OnInit {
 
   protected readonly categoryLabel = computed(() => {
     const id = this.selectedCategory();
-    return CATEGORY_OPTIONS.find((c) => c.id === id)?.label ?? 'Catálogo';
+    return this.activeCategoryDef()?.name ?? (id === 'all' ? 'Catálogo' : id);
   });
 
   ngOnInit() {
-    this.route.paramMap.subscribe((params) => {
-      const raw = params.get('category');
-      if (raw) {
-        const slug = raw.toLowerCase();
-        this.selectedCategory.set(SLUG_TO_CATEGORY[slug] ?? slug);
+    combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(
+      ([params, query]) => {
+        const pathCategory = params.get('category');
+        const pathSubcategory = params.get('subcategory');
+        const queryCategory = query.get('category');
+        const rawCategory = pathCategory ?? queryCategory;
+        const resolvedCat = rawCategory
+          ? (SLUG_TO_CATEGORY[rawCategory.toLowerCase()] ?? rawCategory.toLowerCase())
+          : 'all';
+
+        this.searchQuery.set(query.get('_query') ?? '');
+        this.selectedCategory.set(resolvedCat);
+        this.selectedSubcategory.set(pathSubcategory ? pathSubcategory.toLowerCase() : null);
         this.selectedBrands.set(new Set());
         this.visibleCount.set(12);
-      } else {
-        this.selectedCategory.set('all');
-      }
-    });
-    const q = this.route.snapshot.queryParamMap.get('q');
-    if (q) this.searchQuery.set(q);
-  }
-
-  protected setCategory(id: string) {
-    this.selectedCategory.set(id);
-    this.selectedBrands.set(new Set());
-    this.visibleCount.set(12);
+        if (resolvedCat !== 'all') {
+          this.storeContext.setFromCategory(resolvedCat);
+        } else if (this.searchQuery().trim() && this.filteredProducts().length > 0) {
+          this.storeContext.setFromProduct(this.filteredProducts()[0]);
+        } else {
+          this.storeContext.clearStore();
+        }
+      },
+    );
   }
 
   protected toggleBrand(brand: string) {
@@ -187,13 +216,19 @@ export class ProductsComponent implements OnInit {
   }
 
   protected clearFilters() {
-    this.selectedCategory.set('all');
     this.selectedBrands.set(new Set());
     this.selectedDiscount.set(0);
     this.onlyInStock.set(false);
     this.priceRange.set('all');
     this.searchQuery.set('');
     this.visibleCount.set(12);
+    if (this.route.snapshot.paramMap.get('category')) {
+      this.router.navigate(['/', this.selectedCategory()]);
+    } else {
+      this.selectedCategory.set('all');
+      this.selectedSubcategory.set(null);
+      this.router.navigate(['/search']);
+    }
   }
 
   protected loadMore() {

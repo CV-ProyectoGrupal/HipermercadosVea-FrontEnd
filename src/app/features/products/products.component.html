@@ -1,20 +1,73 @@
-<section class="max-w-330 mx-auto px-4 py-6">
-  <nav class="text-xs text-neutral-500 mb-3">
+<section class="max-w-330 mx-auto px-6 py-6">
+  <nav class="text-xs text-neutral-500 mb-3 flex items-center gap-1.5 flex-wrap">
     <a routerLink="/" class="hover:text-red-600">Inicio</a>
-    <span class="mx-1">/</span>
-    <span class="text-neutral-800">Catálogo</span>
-    @if (selectedCategory() !== 'all') {
-      <span class="mx-1">/</span>
-      <span class="text-neutral-800">{{ categoryLabel() }}</span>
+    @if (selectedCategory() === 'all') {
+      <span>/</span>
+      <span class="text-neutral-800">Búsqueda</span>
+    } @else {
+      <span>/</span>
+      @if (selectedSubcategory()) {
+        <a [routerLink]="['/', selectedCategory()]" class="hover:text-red-600">
+          {{ categoryLabel() }}
+        </a>
+        <span>/</span>
+        <span class="text-neutral-800 font-medium">{{ subcategoryLabel() }}</span>
+      } @else {
+        <span class="text-neutral-800 font-medium">{{ categoryLabel() }}</span>
+      }
     }
   </nav>
 
-  <div class="flex items-end justify-between gap-4 mb-6">
-    <div>
-      <h1 class="text-3xl font-medium tracking-tight text-neutral-900">{{ categoryLabel() }}</h1>
-      <p class="text-sm text-neutral-500 mt-1">{{ filteredProducts().length }} resultados</p>
-    </div>
-    <div class="flex items-center gap-2">
+  <div class="mb-6">
+    @if (selectedCategory() !== 'all' && !searchQuery().trim()) {
+      <h1 class="text-2xl font-semibold text-neutral-900">
+        {{ selectedSubcategory() ? subcategoryLabel() : categoryLabel() }}
+        <span class="text-sm font-normal text-neutral-500">
+          ({{ filteredProducts().length }}
+          {{ filteredProducts().length === 1 ? 'producto' : 'productos' }})
+        </span>
+      </h1>
+    } @else {
+      <p class="text-sm text-neutral-500">Resultados de búsqueda para:</p>
+      <h1 class="text-lg font-medium text-neutral-900 mt-1">
+        "{{ searchQuery().trim() || 'todos los productos' }}" ({{ filteredProducts().length }}
+        {{ filteredProducts().length === 1 ? 'producto' : 'productos' }})
+      </h1>
+    }
+
+    @if (subcategories().length > 0) {
+      <div class="flex flex-wrap gap-2 mt-4">
+        <a
+          [routerLink]="['/', selectedCategory()]"
+          class="text-xs px-3 py-1.5 rounded-full border transition"
+          [class.bg-red-700]="!selectedSubcategory()"
+          [class.text-white]="!selectedSubcategory()"
+          [class.border-red-700]="!selectedSubcategory()"
+          [class.border-neutral-200]="selectedSubcategory()"
+          [class.text-neutral-700]="selectedSubcategory()"
+          [class.hover:border-red-600]="selectedSubcategory()"
+        >
+          Todos
+        </a>
+        @for (sub of subcategories(); track sub.slug) {
+          <a
+            [routerLink]="['/', selectedCategory(), sub.slug]"
+            class="text-xs px-3 py-1.5 rounded-full border transition"
+            [class.bg-red-700]="selectedSubcategory() === sub.slug"
+            [class.text-white]="selectedSubcategory() === sub.slug"
+            [class.border-red-700]="selectedSubcategory() === sub.slug"
+            [class.border-neutral-200]="selectedSubcategory() !== sub.slug"
+            [class.text-neutral-700]="selectedSubcategory() !== sub.slug"
+            [class.hover:border-red-600]="selectedSubcategory() !== sub.slug"
+          >
+            {{ sub.name }}
+          </a>
+        }
+      </div>
+    }
+
+    <div class="border-b border-neutral-100 mt-4"></div>
+    <div class="flex items-center gap-2 mt-4 justify-end">
       <label for="sort" class="text-sm text-neutral-600">Ordenar por</label>
       <select
         id="sort"
@@ -33,38 +86,29 @@
   <div class="flex flex-col lg:flex-row gap-6">
     <aside class="w-full lg:w-64 shrink-0">
       <div class="bg-white border border-neutral-200 rounded-xl p-5 space-y-6">
-        <div>
-          <input
-            type="search"
-            [value]="searchQuery()"
-            (input)="searchQuery.set($any($event.target).value); visibleCount.set(12)"
-            placeholder="Buscar en catálogo"
-            class="w-full border border-neutral-200 rounded-full px-4 py-2 text-sm"
-          />
-        </div>
+        <h2 class="text-base font-medium text-neutral-900">Filtros</h2>
 
         <div>
-          <h3 class="text-xs font-medium uppercase tracking-wide text-neutral-500 mb-2">Categorías</h3>
-          <ul class="space-y-1">
-            @for (cat of categories(); track cat.id) {
+          <h3 class="text-xs font-medium tracking-wide text-neutral-500 mb-2">Categorías</h3>
+          <ul class="space-y-1 max-h-48 overflow-auto">
+            @for (cat of navCategories; track cat.slug) {
               <li>
-                <button
-                  type="button"
-                  (click)="setCategory(cat.id)"
-                  class="w-full flex justify-between text-sm px-2 py-1.5 rounded"
-                  [class.bg-red-50]="selectedCategory() === cat.id"
-                  [class.text-red-600]="selectedCategory() === cat.id"
+                <a
+                  [routerLink]="['/', cat.slug]"
+                  class="block text-sm px-2 py-1 rounded hover:bg-red-50 transition"
+                  [class.text-red-700]="selectedCategory() === cat.slug"
+                  [class.font-semibold]="selectedCategory() === cat.slug"
+                  [class.text-neutral-700]="selectedCategory() !== cat.slug"
                 >
-                  <span>{{ cat.label }}</span>
-                  <span class="text-neutral-400">{{ cat.count }}</span>
-                </button>
+                  {{ cat.name }}
+                </a>
               </li>
             }
           </ul>
         </div>
 
         <div>
-          <h3 class="text-xs font-medium uppercase tracking-wide text-neutral-500 mb-2">Marcas</h3>
+          <h3 class="text-xs font-medium tracking-wide text-neutral-500 mb-2">Marcas</h3>
           <ul class="space-y-1 max-h-48 overflow-auto">
             @for (brand of availableBrands(); track brand) {
               <li>
@@ -83,7 +127,7 @@
         </div>
 
         <div>
-          <h3 class="text-xs font-medium uppercase tracking-wide text-neutral-500 mb-2">Precio</h3>
+          <h3 class="text-xs font-medium tracking-wide text-neutral-500 mb-2">Precio</h3>
           <select
             [value]="priceRange()"
             (change)="setPriceRange($any($event.target).value)"
@@ -96,7 +140,7 @@
         </div>
 
         <div>
-          <h3 class="text-xs font-medium uppercase tracking-wide text-neutral-500 mb-2">Descuento mínimo</h3>
+          <h3 class="text-xs font-medium tracking-wide text-neutral-500 mb-2">Descuento mínimo</h3>
           <div class="flex flex-wrap gap-2">
             @for (d of [0, 10, 20, 30, 40]; track d) {
               <button
@@ -142,7 +186,7 @@
           <p class="text-sm mt-1">Prueba cambiando los filtros o la búsqueda.</p>
         </div>
       } @else {
-        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-1">
           @for (product of visibleProducts(); track product.id) {
             <app-product-card [product]="product" />
           }

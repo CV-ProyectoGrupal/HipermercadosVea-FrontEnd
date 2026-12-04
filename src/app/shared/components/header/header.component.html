@@ -1,100 +1,152 @@
-<header class="w-full bg-white shadow-sm sticky top-0 z-50">
-  <div class="mx-auto px-6 py-3">
-    <div class="flex items-center justify-between gap-3 md:gap-6">
-      <a href="/" class="shrink-0">
-        <img src="/LogoPlazaVeaV2.svg" alt="plazaVea" class="h-10 w-auto" />
-      </a>
+<div class="w-full bg-white">
+  <img
+    src="https://plazavea.vteximg.com.br/arquivos/CINTILLO-SUP-D-40DSCTO-199-MAYO.webp?v=639143863830830000"
+    alt=""
+    class="w-full h-auto"
+  />
+</div>
 
-      <div class="relative">
-        <button
-          (click)="toggleCategoryMenu()"
-          type="button"
-          class="flex items-center p-2 rounded cursor-pointer"
-        >
-          <svg
-            class="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            viewBox="0 0 24 24"
+<div class="w-full bg-neutral-100">
+  <div class="px-4 md:px-6 flex items-start gap-1 text-xs">
+    <a
+      routerLink="/supermercado"
+      (click)="selectStore('supermercado')"
+      class="px-3 py-1.5 transition flex items-center gap-1.5"
+      [class.bg-red-700]="storeContext.activeStore() === 'supermercado'"
+      [class.text-white]="storeContext.activeStore() === 'supermercado'"
+      [class.bg-neutral-200]="storeContext.activeStore() !== 'supermercado'"
+      [class.text-black]="storeContext.activeStore() !== 'supermercado'"
+      [class.hover:bg-neutral-300]="storeContext.activeStore() !== 'supermercado'"
+    >
+      <app-cart-icon
+        iconClass="w-4"
+        [class.text-yellow-400]="storeContext.activeStore() === 'supermercado'"
+        [class.text-red-700]="storeContext.activeStore() !== 'supermercado'"
+      />
+      <span>Supermercado</span>
+    </a>
+    <a
+      routerLink="/electro-y-hogar"
+      (click)="selectStore('electrohogar')"
+      class="px-3 py-1.5 transition flex items-center gap-1.5"
+      [class.bg-red-700]="storeContext.activeStore() === 'electrohogar'"
+      [class.text-white]="storeContext.activeStore() === 'electrohogar'"
+      [class.bg-neutral-200]="storeContext.activeStore() !== 'electrohogar'"
+      [class.text-black]="storeContext.activeStore() !== 'electrohogar'"
+      [class.hover:bg-neutral-300]="storeContext.activeStore() !== 'electrohogar'"
+    >
+      <app-home-icon
+        iconClass="w-4"
+        [class.text-yellow-400]="storeContext.activeStore() === 'electrohogar'"
+        [class.text-red-700]="storeContext.activeStore() !== 'electrohogar'"
+      />
+      <span>Electro y Hogar</span>
+    </a>
+  </div>
+</div>
+<div class="sticky top-0 z-50">
+  <header
+    class="w-full shadow-lg"
+    [class.bg-red-700]="isProductDetail()"
+    [class.bg-white]="!isProductDetail()"
+    [class.text-white]="isProductDetail()"
+  >
+    <div class="mx-auto px-6 py-3">
+      <div class="flex items-center justify-between gap-3 md:gap-6">
+        <a routerLink="/" (click)="storeContext.clearStore()" class="shrink-0">
+          <img
+            [src]="isProductDetail() ? '/LogoPlazaVea.svg' : '/LogoPlazaVeaV2.svg'"
+            alt="plazaVea"
+            class="h-10 w-auto"
+          />
+        </a>
+
+        <div class="relative">
+          <button
+            (click)="toggleCategoryMenu()"
+            type="button"
+            class="flex items-center rounded cursor-pointer"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+            <app-menu-icon iconClass="w-7 h-7" />
+          </button>
 
-        @if (isCategoryMenuOpen()) {
-          <div class="absolute left-0 top-full mt-2 w-64 bg-white rounded-xl shadow-lg z-50 p-2">
-            @for (cat of navCategories(); track cat.id) {
-              <a
-                href="#{{ cat.id }}"
-                (click)="isCategoryMenuOpen.set(false)"
-                class="flex justify-between px-4 py-2.5 hover:bg-red-50 text-sm"
-              >
-                <span>{{ cat.name }}</span>
-                @if (cat.badge) {
-                  <span
-                    class="bg-[#ffea00] text-red-900 text-[10px] font-medium px-1.5 py-0.5 rounded"
-                    >{{ cat.badge }}</span
-                  >
-                }
-              </a>
-            }
+          @if (isCategoryMenuOpen()) {
+            <div
+              class="absolute left-0 top-full mt-2 w-64 bg-white text-neutral-800 rounded-xl shadow-lg z-50 p-2"
+            >
+              @for (cat of navCategories(); track cat.id) {
+                <a
+                  [routerLink]="['/', cat.slug]"
+                  (click)="selectCategory(cat.slug)"
+                  class="flex justify-between px-4 py-2.5 hover:bg-red-50 rounded-lg text-sm"
+                >
+                  <span>{{ cat.name }}</span>
+                  @if (cat.badge) {
+                    <span
+                      class="bg-yellow-300 text-red-900 text-[10px] font-medium px-1.5 py-0.5 rounded"
+                      >{{ cat.badge }}</span
+                    >
+                  }
+                </a>
+              }
+            </div>
+          }
+        </div>
+
+        <form class="flex-1 max-w-2xl relative" (submit)="submitSearch($event)">
+          <input
+            type="search"
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value)"
+            placeholder="¿Qué estás buscando ?"
+            class="w-full bg-neutral-100 text-neutral-800 pl-4 pr-12 py-2.5 rounded-full text-sm border border-neutral-200"
+          />
+          <button
+            type="submit"
+            title="Buscar"
+            class="absolute right-1 top-1/2 -translate-y-1/2 flex bg-red-700 text-white p-2 rounded-full cursor-pointer"
+          >
+            <app-search-icon iconClass="w-4 h-4" />
+          </button>
+        </form>
+
+        <div class="hidden sm:flex items-center gap-4">
+          <div class="flex items-center gap-2 cursor-pointer">
+            <app-package-icon [fill]="packageIcon.fill" [iconClass]="packageIcon.iconClass" />
+            <span class="text-sm">Mis pedidos</span>
           </div>
+          <div class="flex items-center gap-2 cursor-pointer">
+            <app-user-icon [fill]="userIcon.fill" [iconClass]="userIcon.iconClass" />
+            <span class="text-sm">Mi cuenta</span>
+            <app-chevron-down-icon [fill]="chevronIcon.fill" [iconClass]="chevronIcon.iconClass" />
+          </div>
+        </div>
+
+        @if (isProductDetail()) {
+          <a routerLink="/cart" class="relative cursor-pointer text-white">
+            <app-cart-icon [fill]="cartIcon.fill" iconClass="w-6 h-6 text-white" />
+            <span
+              class="absolute -top-2 -right-2 bg-red-500 text-white text-[11px] font-medium w-5 h-5 flex items-center justify-center rounded-full"
+            >
+              {{ cartService.totalItems() }}
+            </span>
+          </a>
+        } @else {
+          <a
+            routerLink="/cart"
+            class="flex items-center gap-2.5 bg-white text-black px-3.5 py-2 rounded-full cursor-pointer"
+          >
+            <div class="relative">
+              <app-cart-icon [fill]="cartIcon.fill" [iconClass]="cartIcon.iconClass" />
+              <span
+                class="absolute -top-2 -right-2 bg-red-600 text-white text-[11px] font-medium w-5 h-5 flex items-center justify-center rounded-full"
+              >
+                {{ cartService.totalItems() }}
+              </span>
+            </div>
+          </a>
         }
       </div>
-
-      <div class="flex-1 max-w-2xl relative">
-        <input
-          type="text"
-          placeholder="¿Qué estás buscando ?"
-          class="w-full bg-neutral-100 text-neutral-800 pl-4 pr-12 py-2.5 rounded-full text-sm border border-neutral-200"
-        />
-        <button
-          type="button"
-          title="Buscar"
-          class="absolute right-1 top-1/2 -translate-y-1/2 flex bg-red-700 text-white p-2 rounded-full cursor-pointer"
-        >
-          <svg
-            class="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <div class="hidden sm:flex items-center gap-4">
-        <div class="flex items-center gap-2 cursor-pointer">
-          <app-package-icon [fill]="packageIcon.fill" [iconClass]="packageIcon.iconClass" />
-          <span class="text-sm">Mis pedidos</span>
-        </div>
-        <div class="flex items-center gap-2 cursor-pointer">
-          <app-user-icon [fill]="userIcon.fill" [iconClass]="userIcon.iconClass" />
-          <span class="text-sm">Mi cuenta</span>
-          <app-chevron-down-icon [fill]="chevronIcon.fill" [iconClass]="chevronIcon.iconClass" />
-        </div>
-      </div>
-
-      <a
-        routerLink="/cart"
-        class="flex items-center gap-2.5 bg-white text-[#ea0029] px-3.5 py-2 rounded-full cursor-pointer"
-      >
-        <div class="relative">
-          <app-cart-icon [fill]="cartIcon.fill" [iconClass]="cartIcon.iconClass" />
-          <span
-            class="absolute -top-2 -right-2 bg-[#ffea00] text-red-900 text-[11px] font-medium w-5 h-5 flex items-center justify-center rounded-full"
-          >
-            {{ cartService.totalItems() }}
-          </span>
-        </div>
-      </a>
     </div>
-  </div>
-</header>
+  </header>
+</div>
