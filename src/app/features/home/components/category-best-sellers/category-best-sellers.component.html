@@ -4,7 +4,7 @@
       Los más vendidos en {{ category }}
     </h3>
   </div>
-  <app-carousel [items]="products" [perPage]="6" [perPageMobile]="2">
+  <app-carousel [items]="products()" [perPage]="6" [perPageMobile]="2">
     <ng-template let-product>
       <app-product-card [product]="product" />
     </ng-template>

@@ -3,14 +3,11 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
 import { StoreContextService } from '../../core/services/store-context.service';
+import { CatalogoService } from '../../core/services/catalogo.service';
 import { Product } from '../../core/models/plaza-vea.model';
 import { HomeIconComponent } from '../../shared/icons/home-icon/home-icon.component';
 import { ChevronDownIconComponent } from '../../shared/icons/chevron-down-icon/chevron-down-icon.component';
-import { DeliveryIconComponent } from '../../shared/icons/delivery-icon/delivery-icon.component';
-import {
-  findCategoryBySlug,
-  findProductBySlugOrId,
-} from '../../core/mocks/plaza-vea.mock';
+import { findCategoryBySlug } from '../../core/mocks/plaza-vea.mock';
 
 const CATEGORY_LABELS: Record<Product['category'], string> = {
   electro: 'Electro y Hogar',
@@ -26,41 +23,16 @@ const CATEGORY_SLUGS: Record<Product['category'], string> = {
   hogar: 'hogar',
 };
 
-const DEFAULT_SELLER_INFO: Partial<Product> = {
-  soldBy: 'VITAPOINT',
-  sellerBusinessName: 'BLUE CR TRADING SOCIEDAD ANONIMA CERRADA - BLUE CR TRADING S.A.C.',
-  sellerRuc: '20515391500',
-  deliveryOptions: [
-    { type: 'Delivery programado', fromPrice: 6.9 },
-    { type: 'Recojo en tienda', free: true },
-  ],
-  paymentMethods: ['Pago online con métodos de pago'],
-  sipPromo:
-    '¡Pide tu Tarjeta de Crédito Sip desde la web! y recibe S/50 en tu primera compra online por compras mayores a S/100. ¡Solicítala aquí!',
-  cashback:
-    'Te devolvemos el 1% de toda tu compra pagando con tus tarjetas de crédito o débito Sip.',
-};
-
-function resolveProduct(slugOrId: string | null): Product | null {
-  const base = findProductBySlugOrId(slugOrId);
-  if (!base) return null;
-  return {
-    ...DEFAULT_SELLER_INFO,
-    ...base,
-    deliveryOptions: base.deliveryOptions ?? DEFAULT_SELLER_INFO.deliveryOptions,
-    paymentMethods: base.paymentMethods ?? DEFAULT_SELLER_INFO.paymentMethods,
-  };
-}
-
 @Component({
   selector: 'app-product-detail',
-  imports: [CommonModule, RouterLink, HomeIconComponent, ChevronDownIconComponent, DeliveryIconComponent],
+  imports: [CommonModule, RouterLink, HomeIconComponent, ChevronDownIconComponent],
   templateUrl: './product-detail.component.html',
 })
 export class ProductDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   protected readonly cartService = inject(CartService);
   private readonly storeContext = inject(StoreContextService);
+  private readonly catalogo = inject(CatalogoService);
 
   protected readonly product = signal<Product | null>(null);
   protected readonly selectedImage = signal<string>('');
@@ -101,13 +73,19 @@ export class ProductDetailComponent implements OnInit {
 
   ngOnInit() {
     this.route.paramMap.subscribe((params) => {
-      const slugOrId = params.get('slug') ?? params.get('id');
-      const p = resolveProduct(slugOrId);
-      this.product.set(p);
-      if (p) {
-        this.selectedImage.set(p.images?.[0] ?? p.imageUrl);
-        this.storeContext.setFromProduct(p);
+      const slug = params.get('slug') ?? params.get('id');
+      if (!slug) {
+        this.product.set(null);
+        return;
       }
+      this.catalogo.detalle(slug).subscribe({
+        next: (product) => {
+          this.product.set(product);
+          this.selectedImage.set(product.images?.[0] ?? product.imageUrl);
+          this.storeContext.setFromProduct(product);
+        },
+        error: () => this.product.set(null),
+      });
     });
   }
 

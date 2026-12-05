@@ -1,14 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { ProductCardComponent } from '../../../../shared/components/product-card/product-card.component';
 import { CarouselComponent } from '../../../../shared/components/carousel/carousel.component';
-import { MOCK_ELECTRO_PRODUCTS } from '../../../../core/mocks/plaza-vea.mock';
+import { CatalogoService } from '../../../../core/services/catalogo.service';
+import { Product } from '../../../../core/models/plaza-vea.model';
 
 @Component({
   selector: 'app-category-best-sellers',
   imports: [ProductCardComponent, CarouselComponent],
   templateUrl: './category-best-sellers.component.html',
 })
-export class CategoryBestSellersComponent {
+export class CategoryBestSellersComponent implements OnInit {
   protected readonly category = 'Electro y Hogar';
-  protected readonly products = MOCK_ELECTRO_PRODUCTS;
+  private readonly catalogo = inject(CatalogoService);
+  protected readonly products = signal<Product[]>([]);
+
+  ngOnInit() {
+    this.catalogo.productos().subscribe({
+      next: (products) => this.products.set(products),
+      error: (error) => console.error(error),
+    });
+  }
 }

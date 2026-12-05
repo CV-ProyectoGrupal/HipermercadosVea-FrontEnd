@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { StoreContextService } from '../../../core/services/store-context.service';
 import { Product } from '../../../core/models/plaza-vea.model';
-import { getProductSlug } from '../../../core/mocks/plaza-vea.mock';
 
 @Component({
   selector: 'app-product-card',
@@ -18,7 +17,7 @@ export class ProductCardComponent {
   protected added = signal(false);
 
   protected get productSlug(): string {
-    return getProductSlug(this.product);
+    return this.product.slug ?? '';
   }
 
   protected onSelectProduct() {

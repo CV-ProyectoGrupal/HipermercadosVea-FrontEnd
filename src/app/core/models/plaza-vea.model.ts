@@ -47,14 +47,6 @@ export interface DepartmentCard {
   tags: string[];
 }
 
-export interface FlashDeal {
-  title: string;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  products: Product[];
-}
-
 export interface NavCategory {
   id: string;
   slug: string;

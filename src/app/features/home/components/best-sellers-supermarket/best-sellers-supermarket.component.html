@@ -2,7 +2,7 @@
   <div class="bg-neutral-100 rounded-t-3xl px-5 py-3 mb-4">
     <h3 class="text-2xl font-semibold text-neutral-700">Lo mejor en Supermercado</h3>
   </div>
-  <app-carousel [items]="products" [perPage]="6" [perPageMobile]="2">
+  <app-carousel [items]="products()" [perPage]="6" [perPageMobile]="2">
     <ng-template let-product>
       <app-product-card [product]="product" />
     </ng-template>

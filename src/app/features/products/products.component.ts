@@ -3,11 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { Product } from '../../core/models/plaza-vea.model';
-import {
-  findCategoryBySlug,
-  getAllCatalogProducts,
-  MOCK_CATEGORIES,
-} from '../../core/mocks/plaza-vea.mock';
+import { findCategoryBySlug, MOCK_CATEGORIES } from '../../core/mocks/plaza-vea.mock';
+import { CatalogoService } from '../../core/services/catalogo.service';
 import { StoreContextService } from '../../core/services/store-context.service';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
 
@@ -76,8 +73,9 @@ export class ProductsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly storeContext = inject(StoreContextService);
+  private readonly catalogo = inject(CatalogoService);
 
-  protected readonly allProducts = getAllCatalogProducts();
+  protected readonly allProducts = signal<Product[]>([]);
   protected readonly navCategories = MOCK_CATEGORIES;
   protected readonly selectedCategory = signal<string>('all');
   protected readonly selectedSubcategory = signal<string | null>(null);
@@ -108,7 +106,7 @@ export class ProductsComponent implements OnInit {
   protected readonly availableBrands = computed(() => {
     const cat = this.selectedCategory();
     const subcat = this.selectedSubcategory();
-    const base = this.allProducts.filter((p) => matchesCategory(p, cat, subcat));
+    const base = this.allProducts().filter((p) => matchesCategory(p, cat, subcat));
     return [...new Set(base.map((p) => p.brand))].sort();
   });
 
@@ -121,7 +119,7 @@ export class ProductsComponent implements OnInit {
     const price = this.priceRange();
     const q = normalizeText(this.searchQuery().trim());
 
-    let list = this.allProducts.filter((p) => {
+    let list = this.allProducts().filter((p) => {
       if (!matchesCategory(p, cat, subcat)) return false;
       if (brands.size && !brands.has(p.brand)) return false;
       if (minDiscount && (p.discountPercentage ?? 0) < minDiscount) return false;
@@ -167,6 +165,11 @@ export class ProductsComponent implements OnInit {
   });
 
   ngOnInit() {
+    this.catalogo.productos().subscribe({
+      next: (productos) => this.allProducts.set(productos),
+      error: (error) => console.error(error),
+    });
+
     combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(
       ([params, query]) => {
         const pathCategory = params.get('category');

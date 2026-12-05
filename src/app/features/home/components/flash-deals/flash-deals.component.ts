@@ -1,6 +1,5 @@
 import { Component, signal, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MOCK_FLASH_DEAL } from '../../../../core/mocks/plaza-vea.mock';
 import { ClockIconComponent } from '../../../../shared/icons/clock-icon/clock-icon.component';
 
 @Component({
@@ -9,9 +8,9 @@ import { ClockIconComponent } from '../../../../shared/icons/clock-icon/clock-ic
   templateUrl: './flash-deals.component.html',
 })
 export class FlashDealsComponent implements OnInit, OnDestroy {
-  protected readonly timerHours = signal(MOCK_FLASH_DEAL.hours);
-  protected readonly timerMinutes = signal(MOCK_FLASH_DEAL.minutes);
-  protected readonly timerSeconds = signal(MOCK_FLASH_DEAL.seconds);
+  protected readonly timerHours = signal(5);
+  protected readonly timerMinutes = signal(24);
+  protected readonly timerSeconds = signal(18);
   protected readonly images = [
     'https://plazavea.vteximg.com.br/arquivos/NF-SOLOXHOY-D-HR-20631696-26NOV-1.webp',
     'https://plazavea.vteximg.com.br/arquivos/NF-SOLOXHOY-D-HR-20714702-26NOV-2.webp',

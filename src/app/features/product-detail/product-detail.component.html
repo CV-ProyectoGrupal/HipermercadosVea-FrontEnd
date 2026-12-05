@@ -50,15 +50,17 @@
         <h1 class="text-xl font-semibold text-neutral-900 mt-1.5">{{ p.name }}</h1>
 
         <div class="mt-5 pt-4 border-t border-neutral-200 flex flex-col gap-2.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-neutral-600">Precio Regular</span>
-            <div class="flex items-center gap-3">
-              <span class="text-neutral-400 font-semibold line-through text-sm">
-                S/ {{ p.regularPrice | number: '1.2-2' }}
-              </span>
-              <span class="w-11"></span>
+          @if (p.regularPrice > p.onlinePrice) {
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-neutral-600">Precio Regular</span>
+              <div class="flex items-center gap-3">
+                <span class="text-neutral-400 font-semibold line-through text-sm">
+                  S/ {{ p.regularPrice | number: '1.2-2' }}
+                </span>
+                <span class="w-11"></span>
+              </div>
             </div>
-          </div>
+          }
 
           <div class="flex items-center justify-between text-xs">
             <span class="text-red-600 font-medium">Precio Online</span>
@@ -66,35 +68,16 @@
               <span class="text-red-600 font-semibold text-lg">
                 S/ {{ p.onlinePrice | number: '1.2-2' }}
               </span>
-              <span
-                class="w-11 text-center bg-red-600 text-white text-[11px] font-semibold py-0.5 rounded-full"
-              >
-                -{{ discountOf(p.onlinePrice) }}%
-              </span>
+              @if (discountOf(p.onlinePrice) > 0) {
+                <span
+                  class="w-11 text-center bg-red-600 text-white text-[11px] font-semibold py-0.5 rounded-full"
+                >
+                  -{{ discountOf(p.onlinePrice) }}%
+                </span>
+              }
             </div>
           </div>
 
-          @if (p.ohPrice) {
-            <div class="flex items-center justify-between text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="text-neutral-800 font-medium">Tarjeta</span>
-                <span
-                  class="bg-neutral-900 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded"
-                  >sip</span
-                >
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="text-neutral-800 font-semibold text-lg">
-                  S/ {{ p.ohPrice | number: '1.2-2' }}
-                </span>
-                <span
-                  class="w-11 text-center bg-neutral-800 text-white text-[11px] font-semibold py-0.5 rounded-full"
-                >
-                  -{{ discountOf(p.ohPrice) }}%
-                </span>
-              </div>
-            </div>
-          }
         </div>
 
         <details class="mt-5 bg-neutral-100/80 border border-neutral-200 rounded-lg group">
@@ -144,9 +127,11 @@
         >
           Agregar
         </button>
-        <p class="text-xs text-neutral-500 text-center mt-2">
-          {{ p.stock ?? 20 }}+ unidades disponibles
-        </p>
+        @if ((p.stock ?? 0) > 0) {
+          <p class="text-xs text-neutral-500 text-center mt-2">
+            {{ p.stock }}+ unidades disponibles
+          </p>
+        }
       </div>
 
       <div class="lg:col-span-3 flex flex-col gap-3 ml-12">
@@ -155,84 +140,12 @@
             <div class="pb-4 border-b border-neutral-200">
               <p class="font-semibold text-neutral-800 text-sm mb-1">Vendido y despachado por:</p>
               <p class="font-semibold text-red-600 underline mb-1">{{ p.soldBy }}</p>
-              @if (p.sellerBusinessName) {
-                <p class="text-[11px] text-neutral-500 leading-relaxed">
-                  Razón Social: {{ p.sellerBusinessName }}
-                </p>
-              }
-              @if (p.sellerRuc) {
-                <p class="text-[11px] text-neutral-500 mt-0.5">RUC: {{ p.sellerRuc }}</p>
-              }
               <a href="#" class="text-xs text-red-600 underline font-medium mt-1.5 inline-block">
                 Términos y condiciones
               </a>
             </div>
           }
-
-          @if (p.deliveryOptions?.length) {
-            <div class="pb-4 border-b border-neutral-200">
-              <p class="font-semibold text-neutral-800 text-sm mb-3">Tipo de entrega disponible:</p>
-              <div class="flex flex-col gap-3">
-                @for (d of p.deliveryOptions; track d.type) {
-                  <div class="flex items-start gap-2.5">
-                    <app-delivery-icon iconClass="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p class="font-semibold text-neutral-800">{{ d.type }}</p>
-                      <p class="text-neutral-600 mt-0.5">
-                        Desde:
-                        <strong class="text-neutral-800">
-                          @if (d.free) {
-                            Gratis
-                          } @else {
-                            S/ {{ d.fromPrice | number: '1.2-2' }}
-                          }
-                        </strong>
-                      </p>
-                      <a href="#" class="text-red-600 underline font-medium mt-0.5 inline-block">
-                        Ver más {{ d.type === 'Delivery programado' ? 'distritos' : 'tiendas' }}
-                      </a>
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-
-          @if (p.paymentMethods?.length) {
-            <div>
-              <p class="font-semibold text-neutral-800 text-sm mb-2">Métodos de pago:</p>
-              <div class="flex flex-wrap gap-1.5">
-                @for (m of p.paymentMethods; track m) {
-                  <span
-                    class="px-2 py-1 border border-neutral-200 rounded text-[11px] font-medium text-neutral-700 bg-neutral-50"
-                  >
-                    {{ m }}
-                  </span>
-                }
-              </div>
-            </div>
-          }
         </div>
-
-        @if (p.sipPromo) {
-          <div class="border border-neutral-200 bg-neutral-50 rounded-lg p-3 flex items-start gap-2.5">
-            <span
-              class="bg-neutral-900 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 mt-0.5"
-              >sip</span
-            >
-            <p class="text-xs text-neutral-800 leading-snug">{{ p.sipPromo }}</p>
-          </div>
-        }
-
-        @if (p.cashback) {
-          <div class="border border-neutral-300 bg-white rounded-lg p-3 flex items-start gap-2.5">
-            <span
-              class="bg-neutral-900 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 mt-0.5"
-              >sip</span
-            >
-            <p class="text-xs text-neutral-700 leading-snug">{{ p.cashback }}</p>
-          </div>
-        }
       </div>
     </div>
   </section>
