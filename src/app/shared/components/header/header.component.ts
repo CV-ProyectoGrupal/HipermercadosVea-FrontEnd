@@ -6,6 +6,7 @@ import { filter, map, startWith } from 'rxjs/operators';
 import { NavigationEnd } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { StoreContextService, StoreSection } from '../../../core/services/store-context.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { MOCK_NAV_CATEGORIES } from '../../../core/mocks/plaza-vea.mock';
 import { CartIconComponent } from '../../icons/cart-icon/cart-icon.component';
 import { Icon } from '../../icons/icon.model';
@@ -15,6 +16,7 @@ import { ChevronDownIconComponent } from '../../icons/chevron-down-icon/chevron-
 import { MenuIconComponent } from '../../icons/menu-icon/menu-icon.component';
 import { SearchIconComponent } from '../../icons/search-icon/search-icon.component';
 import { HomeIconComponent } from '../../icons/home-icon/home-icon.component';
+import { LoginModalComponent } from '../login-modal/login-modal.component';
 
 @Component({
   selector: 'app-header',
@@ -28,6 +30,7 @@ import { HomeIconComponent } from '../../icons/home-icon/home-icon.component';
     MenuIconComponent,
     SearchIconComponent,
     HomeIconComponent,
+    LoginModalComponent,
   ],
   templateUrl: './header.component.html',
 })
@@ -35,6 +38,7 @@ export class HeaderComponent {
   private readonly router = inject(Router);
   protected readonly cartService = inject(CartService);
   protected readonly storeContext = inject(StoreContextService);
+  protected readonly auth = inject(AuthService);
   protected readonly isProductDetail = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
@@ -49,6 +53,7 @@ export class HeaderComponent {
   protected readonly chevronIcon: Icon = { fill: 'none', iconClass: 'w-4 h-4' };
   protected readonly navCategories = signal(MOCK_NAV_CATEGORIES);
   protected readonly isCategoryMenuOpen = signal(false);
+  protected readonly isLoginOpen = signal(false);
   protected readonly searchQuery = signal('');
   protected readonly deliveryLocation = signal('Lima, Miraflores');
 
@@ -68,6 +73,18 @@ export class HeaderComponent {
 
   toggleCategoryMenu() {
     this.isCategoryMenuOpen.update((v) => !v);
+  }
+
+  protected openLogin() {
+    if (this.auth.isLoggedIn()) {
+      this.router.navigate(['/mi-cuenta']);
+      return;
+    }
+    this.isLoginOpen.set(true);
+  }
+
+  protected closeLogin() {
+    this.isLoginOpen.set(false);
   }
 
   protected submitSearch(event: Event) {

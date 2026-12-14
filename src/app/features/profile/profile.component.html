@@ -1,0 +1,115 @@
+<div class="bg-neutral-100 min-h-[60vh]">
+  <div class="max-w-3xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <p class="text-xs text-neutral-500 mb-1">Mi cuenta</p>
+        <h1 class="text-xl font-semibold text-neutral-900">Mi perfil</h1>
+      </div>
+      <button
+        type="button"
+        (click)="cerrarSesion()"
+        class="text-sm text-red-600 hover:text-red-700"
+      >
+        Cerrar sesión
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="bg-white rounded-xl border border-neutral-200 p-6 text-sm text-neutral-500">
+        Cargando perfil...
+      </div>
+    } @else {
+      <div class="bg-white rounded-xl border border-neutral-200 p-6">
+        <div class="mb-5">
+          <p class="text-xs text-neutral-500">Correo</p>
+          <p class="text-sm text-neutral-900 mt-1">{{ perfil()?.email }}</p>
+        </div>
+
+        <form class="flex flex-col gap-4" (submit)="guardar($event)">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-neutral-500">Nombres</span>
+              <input
+                type="text"
+                [value]="nombres()"
+                (input)="nombres.set($any($event.target).value)"
+                class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+              />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-neutral-500">Apellidos</span>
+              <input
+                type="text"
+                [value]="apellidos()"
+                (input)="apellidos.set($any($event.target).value)"
+                class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+              />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-neutral-500">Tipo de documento</span>
+              <select
+                [value]="tipoDocumento()"
+                (change)="tipoDocumento.set($any($event.target).value)"
+                class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 bg-white focus:outline-none focus:border-red-600"
+              >
+                <option value="dni">DNI</option>
+                <option value="ce">CE</option>
+                <option value="pasaporte">Pasaporte</option>
+                <option value="ruc">RUC</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-neutral-500">Número de documento</span>
+              <input
+                type="text"
+                [value]="numeroDocumento()"
+                (input)="numeroDocumento.set($any($event.target).value)"
+                class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+              />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-neutral-500">Teléfono</span>
+              <input
+                type="tel"
+                [value]="telefono()"
+                (input)="telefono.set($any($event.target).value)"
+                class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+              />
+            </label>
+
+            <label class="flex flex-col gap-1">
+              <span class="text-xs text-neutral-500">Fecha de nacimiento</span>
+              <input
+                type="date"
+                [value]="fechaNacimiento()"
+                (input)="fechaNacimiento.set($any($event.target).value)"
+                class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+              />
+            </label>
+          </div>
+
+          @if (error()) {
+            <p class="text-xs text-red-600">{{ error() }}</p>
+          }
+          @if (success()) {
+            <p class="text-xs text-neutral-700">{{ success() }}</p>
+          }
+
+          <div class="pt-2">
+            <button
+              type="submit"
+              [disabled]="saving()"
+              class="rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-sm font-medium px-5 py-2.5"
+            >
+              {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+  </div>
+</div>

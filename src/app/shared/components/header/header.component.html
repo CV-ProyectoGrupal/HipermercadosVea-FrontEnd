@@ -115,11 +115,11 @@
             <app-package-icon [fill]="packageIcon.fill" [iconClass]="packageIcon.iconClass" />
             <span class="text-sm">Mis pedidos</span>
           </div>
-          <div class="flex items-center gap-2 cursor-pointer">
+          <button type="button" (click)="openLogin()" class="flex items-center gap-2 cursor-pointer">
             <app-user-icon [fill]="userIcon.fill" [iconClass]="userIcon.iconClass" />
-            <span class="text-sm">Mi cuenta</span>
+            <span class="text-sm">{{ auth.user()?.name || 'Mi cuenta' }}</span>
             <app-chevron-down-icon [fill]="chevronIcon.fill" [iconClass]="chevronIcon.iconClass" />
-          </div>
+          </button>
         </div>
 
         @if (isProductDetail()) {
@@ -150,3 +150,7 @@
     </div>
   </header>
 </div>
+
+@if (isLoginOpen()) {
+  <app-login-modal (closed)="closeLogin()" />
+}

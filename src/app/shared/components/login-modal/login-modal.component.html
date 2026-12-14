@@ -1,0 +1,83 @@
+<div class="fixed inset-0 z-[60] flex items-center justify-center px-4">
+  <button type="button" class="absolute inset-0 bg-neutral-900/30" (click)="close()" aria-label="Cerrar"></button>
+
+  <div class="relative w-full max-w-sm rounded-2xl bg-white px-6 py-5 shadow-lg border border-neutral-200">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-semibold text-neutral-900">
+        {{ mode() === 'login' ? 'Inicia sesión' : 'Crea tu cuenta' }}
+      </h2>
+      <button type="button" (click)="close()" class="text-neutral-400 hover:text-neutral-700" aria-label="Cerrar">
+        <app-close-icon iconClass="w-4 h-4" />
+      </button>
+    </div>
+
+    <form class="flex flex-col gap-3" (submit)="submit($event)">
+      @if (mode() === 'register') {
+        <label class="flex flex-col gap-1">
+          <span class="text-xs text-neutral-500">Nombre</span>
+          <input
+            type="text"
+            [value]="name()"
+            (input)="name.set($any($event.target).value)"
+            placeholder="Tu nombre"
+            autocomplete="name"
+            class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:border-red-600"
+          />
+        </label>
+      }
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-neutral-500">Correo</span>
+        <input
+          type="email"
+          [value]="email()"
+          (input)="email.set($any($event.target).value)"
+          placeholder="correo@ejemplo.com"
+          autocomplete="email"
+          class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:border-red-600"
+        />
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-neutral-500">Contraseña</span>
+        <input
+          type="password"
+          [value]="password()"
+          (input)="password.set($any($event.target).value)"
+          placeholder="Tu contraseña"
+          [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+          class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:border-red-600"
+        />
+      </label>
+
+      <label class="flex items-center gap-2 mt-1 cursor-pointer">
+        <input
+          type="checkbox"
+          [checked]="accepted()"
+          (change)="accepted.set($any($event.target).checked)"
+          class="h-4 w-4 rounded border-neutral-300 accent-red-600"
+        />
+        <span class="text-xs text-neutral-500">Acepto las políticas de uso de datos personales.</span>
+      </label>
+
+      @if (error()) {
+        <p class="text-xs text-red-600">{{ error() }}</p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="loading()"
+        class="mt-1 w-full rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-sm font-medium py-2.5"
+      >
+        {{ loading() ? 'Espera...' : (mode() === 'login' ? 'Ingresar' : 'Crear cuenta') }}
+      </button>
+    </form>
+
+    <p class="mt-4 text-xs text-neutral-500 text-center">
+      {{ mode() === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?' }}
+      <button type="button" (click)="toggleMode()" class="text-red-600 font-medium hover:text-red-700">
+        {{ mode() === 'login' ? 'Regístrate' : 'Inicia sesión' }}
+      </button>
+    </p>
+  </div>
+</div>
