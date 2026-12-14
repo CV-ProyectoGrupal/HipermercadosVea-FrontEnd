@@ -10,6 +10,7 @@ export interface Product {
   name: string;
   brand: string;
   sku?: string;
+  skuId?: number;
   imageUrl: string;
   images?: string[];
   regularPrice: number;
@@ -67,4 +68,3 @@ export interface CategoryDefinition {
   storeType: 'supermercado' | 'electrohogar';
   subcategories: SubcategoryDefinition[];
 }
-

@@ -49,6 +49,7 @@ const toDetailProduct = (d: ProductoDetalleDto): Product => {
     name: d.nombre,
     brand: d.marca ?? '',
     sku: sku?.codigo,
+    skuId: sku?.id,
     imageUrl: sku?.imagenes[0] ?? '',
     images: d.skus.flatMap((s) => s.imagenes),
     regularPrice: sku?.precio ?? 0,

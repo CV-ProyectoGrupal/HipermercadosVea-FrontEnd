@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
@@ -12,4 +12,12 @@ import { TicketIconComponent } from '../../shared/icons/ticket-icon/ticket-icon.
 })
 export class CartComponent {
   protected readonly cartService = inject(CartService);
+  protected readonly codigoCupon = signal('');
+
+  aplicarCupon() {
+    const codigo = this.codigoCupon().trim();
+    if (!codigo) return;
+    this.cartService.aplicarCupon(codigo);
+    this.codigoCupon.set('');
+  }
 }
