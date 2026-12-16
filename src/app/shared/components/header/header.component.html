@@ -111,10 +111,10 @@
         </form>
 
         <div class="hidden sm:flex items-center gap-4">
-          <div class="flex items-center gap-2 cursor-pointer">
+          <a routerLink="/mis-pedidos" class="flex items-center gap-2 cursor-pointer">
             <app-package-icon [fill]="packageIcon.fill" [iconClass]="packageIcon.iconClass" />
             <span class="text-sm">Mis pedidos</span>
-          </div>
+          </a>
           <button type="button" (click)="openLogin()" class="flex items-center gap-2 cursor-pointer">
             <app-user-icon [fill]="userIcon.fill" [iconClass]="userIcon.iconClass" />
             <span class="text-sm">{{ auth.user()?.name || 'Mi cuenta' }}</span>

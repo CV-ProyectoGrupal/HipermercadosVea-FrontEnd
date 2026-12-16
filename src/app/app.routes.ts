@@ -19,6 +19,24 @@ export const routes: Routes = [
       import('./features/profile/profile.component').then((m) => m.ProfileComponent),
   },
   {
+    path: 'checkout',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent),
+  },
+  {
+    path: 'mis-pedidos',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/orders.component').then((m) => m.OrdersComponent),
+  },
+  {
+    path: 'pedido/:numero',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/order-detail.component').then((m) => m.OrderDetailComponent),
+  },
+  {
     path: 'product/:id',
     loadComponent: () =>
       import('./features/product-detail/product-detail.component').then(

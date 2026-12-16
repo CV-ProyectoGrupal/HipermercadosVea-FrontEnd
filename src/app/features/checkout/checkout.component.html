@@ -1,0 +1,170 @@
+<div class="bg-neutral-100 min-h-[60vh]">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <div class="mb-6">
+      <p class="text-xs text-neutral-500 mb-1">Mi carrito</p>
+      <h1 class="text-xl font-semibold text-neutral-900">Finalizar compra</h1>
+    </div>
+
+    @if (error()) {
+      <p class="mb-4 rounded-lg bg-white border border-neutral-200 px-4 py-3 text-sm text-red-600">
+        {{ error() }}
+      </p>
+    }
+
+    @if (cargando()) {
+      <div class="bg-white rounded-xl border border-neutral-200 p-6 text-sm text-neutral-500">
+        Cargando datos de compra...
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
+        <div class="flex flex-col gap-4">
+          <section class="bg-white rounded-xl border border-neutral-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-semibold text-neutral-900">Dirección de entrega</h2>
+              <button
+                type="button"
+                (click)="formularioAbierto.set(!formularioAbierto())"
+                class="text-sm text-red-600 hover:text-red-700"
+              >
+                {{ formularioAbierto() ? 'Cancelar' : 'Nueva dirección' }}
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              @for (d of direcciones(); track d.id) {
+                <label class="flex items-start gap-3 rounded-lg border border-neutral-200 px-3 py-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="direccion"
+                    class="mt-1 accent-red-600"
+                    [checked]="direccionId() === d.id"
+                    (change)="direccionId.set(d.id)"
+                  />
+                  <span>
+                    <span class="block text-sm text-neutral-900">{{ d.alias || 'Dirección' }}</span>
+                    <span class="block text-sm text-neutral-600">{{ d.direccion }}</span>
+                    @if (d.referencia) {
+                      <span class="block text-xs text-neutral-500">{{ d.referencia }}</span>
+                    }
+                  </span>
+                </label>
+              }
+              @if (!direcciones().length && !formularioAbierto()) {
+                <p class="text-sm text-neutral-500">Aún no tienes direcciones guardadas.</p>
+              }
+            </div>
+
+            @if (formularioAbierto()) {
+              <form class="mt-4 flex flex-col gap-3" (submit)="guardarDireccion($event)">
+                <label class="flex flex-col gap-1">
+                  <span class="text-xs text-neutral-500">Alias</span>
+                  <input
+                    type="text"
+                    placeholder="Casa, trabajo..."
+                    [value]="alias()"
+                    (input)="alias.set($any($event.target).value)"
+                    class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+                  />
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-xs text-neutral-500">Dirección</span>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Av. Ejemplo 123, dpto 401"
+                    [value]="direccion()"
+                    (input)="direccion.set($any($event.target).value)"
+                    class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+                  />
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-xs text-neutral-500">Referencia</span>
+                  <input
+                    type="text"
+                    [value]="referencia()"
+                    (input)="referencia.set($any($event.target).value)"
+                    class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm text-neutral-800 focus:outline-none focus:border-red-600"
+                  />
+                </label>
+                <div>
+                  <button
+                    type="submit"
+                    class="rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-5 py-2.5"
+                  >
+                    Guardar dirección
+                  </button>
+                </div>
+              </form>
+            }
+          </section>
+
+          <section class="bg-white rounded-xl border border-neutral-200 p-6">
+            <h2 class="text-sm font-semibold text-neutral-900 mb-4">Medio de pago</h2>
+            <div class="flex flex-col gap-3">
+              @for (m of medios(); track m.id) {
+                <label class="flex items-center gap-3 rounded-lg border border-neutral-200 px-3 py-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="medioPago"
+                    class="accent-red-600"
+                    [checked]="medioPagoId() === m.id"
+                    (change)="elegirMedioPago(m.id)"
+                  />
+                  <span class="text-sm text-neutral-900">{{ m.nombre }}</span>
+                </label>
+              }
+              @if (!medios().length) {
+                <p class="text-sm text-neutral-500">No hay medios de pago disponibles.</p>
+              }
+            </div>
+          </section>
+        </div>
+
+        <aside class="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col gap-3">
+          <h2 class="text-sm font-semibold text-neutral-900">Resumen</h2>
+
+          <div class="flex flex-col gap-2">
+            @for (item of cart.items(); track item.skuId) {
+              <div class="flex justify-between gap-3 text-xs text-neutral-600">
+                <span>{{ item.quantity }} x {{ item.product.name }}</span>
+                <span>S/ {{ item.product.onlinePrice * item.quantity | number: '1.2-2' }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="border-t border-neutral-200 pt-3 flex flex-col gap-2 text-xs text-neutral-600">
+            <div class="flex justify-between">
+              <span>Subtotal</span>
+              <span>S/ {{ (cart.cotizacion()?.subtotal ?? cart.totalPrice()) | number: '1.2-2' }}</span>
+            </div>
+            <div class="flex justify-between text-red-600">
+              <span>Descuentos</span>
+              <span>-S/ {{ (cart.cotizacion()?.descuentoTotal ?? 0) | number: '1.2-2' }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Envío</span>
+              <span>S/ {{ (cart.cotizacion()?.envioTotal ?? 0) | number: '1.2-2' }}</span>
+            </div>
+            <div class="flex justify-between text-sm font-semibold text-neutral-900 pt-2 border-t border-neutral-200">
+              <span>Total</span>
+              <span>S/ {{ cart.totalPrice() | number: '1.2-2' }}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="pagar()"
+            [disabled]="pagando()"
+            class="w-full rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-sm font-medium py-3 mt-1"
+          >
+            {{ pagando() ? 'Procesando pago...' : 'Pagar' }}
+          </button>
+
+          <a routerLink="/cart" class="text-center text-xs text-neutral-500 hover:text-neutral-700">
+            Volver al carrito
+          </a>
+        </aside>
+      </div>
+    }
+  </div>
+</div>

@@ -54,7 +54,7 @@ export class CarritoApiService {
     );
   }
 
-  cotizar(id: number, token?: string | null, medioPagoId?: number): Observable<Cotizacion> {
+  cotizar(id: number, token?: string | null, medioPagoId?: number | null): Observable<Cotizacion> {
     const params: Record<string, string> = {};
     if (medioPagoId != null) params['medioPagoId'] = String(medioPagoId);
     return this.http.get<Cotizacion>(`${this.base}/${id}/cotizacion`, {

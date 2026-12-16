@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { Product } from '../models/plaza-vea.model';
 import { Carrito, Cotizacion, ModalidadEntrega } from '../interfaces/carrito.interface';
 import { CarritoApiService } from './carrito-api.service';
+import { GeografiaService } from './geografia.service';
 
 export interface CartItem {
   product: Product;
@@ -14,22 +15,24 @@ const STORAGE_KEY = 'pv_cart';
 
 interface StoredCart {
   cartId: number;
+  distritoId: number;
   token: string | null;
   items: CartItem[];
 }
 
 const DEFAULT_NEGOCIO_ID = 1;
-const DEFAULT_DISTRITO_ID = 1; // ajustar al distrito real de cobertura
-const DEFAULT_MODALIDAD: ModalidadEntrega = 'programado';
+const DEFAULT_MODALIDAD: ModalidadEntrega = 'express';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly api = inject(CarritoApiService);
+  private readonly geografia = inject(GeografiaService);
 
   private readonly _items = signal<CartItem[]>([]);
   readonly items = this._items.asReadonly();
 
   readonly cartId = signal<number | null>(null);
+  readonly distritoId = signal<number | null>(null);
   readonly token = signal<string | null>(null);
   readonly cupones = signal<string[]>([]);
   readonly cotizacion = signal<Cotizacion | null>(null);
@@ -135,10 +138,10 @@ export class CartService {
     });
   }
 
-  loadCotizacion() {
+  loadCotizacion(medioPagoId?: number | null) {
     const id = this.cartId();
     if (!id) return;
-    this.api.cotizar(id, this.token()).subscribe({
+    this.api.cotizar(id, this.token(), medioPagoId).subscribe({
       next: (c) => {
         this.cotizacion.set(c);
         this.applyPrices(c);
@@ -158,23 +161,41 @@ export class CartService {
     });
   }
 
+  vaciar() {
+    this.clearStored();
+    this.error.set(null);
+  }
+
   private ensureCart(then: () => void) {
     if (this.cartId()) {
       then();
       return;
     }
     this.syncing.set(true);
+    this.geografia.distritoConCobertura(DEFAULT_NEGOCIO_ID).subscribe({
+      next: (distritoId) => this.crearCarrito(distritoId, then),
+      error: (err) => this.fail(err),
+    });
+  }
+
+  private crearCarrito(distritoId: number, then: () => void) {
     this.api
       .crear({
         negocioId: DEFAULT_NEGOCIO_ID,
-        distritoId: DEFAULT_DISTRITO_ID,
+        distritoId,
         modalidad: DEFAULT_MODALIDAD,
       })
       .subscribe({
         next: (res) => {
           this.cartId.set(res.id);
+          this.distritoId.set(res.distritoId);
           this.token.set(res.tokenAnonimo);
-          this.saveStored({ cartId: res.id, token: res.tokenAnonimo, items: this._items() });
+          this.saveStored({
+            cartId: res.id,
+            distritoId: res.distritoId,
+            token: res.tokenAnonimo,
+            items: this._items(),
+          });
           this.syncing.set(false);
           then();
         },
@@ -284,11 +305,14 @@ export class CartService {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const stored = JSON.parse(raw) as StoredCart;
-      if (stored.cartId) {
+      if (stored.cartId && stored.distritoId) {
         this.cartId.set(stored.cartId);
+        this.distritoId.set(stored.distritoId);
         this.token.set(stored.token ?? null);
         if (stored.items?.length) this._items.set(stored.items);
         this.refresh();
+      } else {
+        this.clearStored();
       }
     } catch {
       this.clearStored();
@@ -301,13 +325,15 @@ export class CartService {
 
   private persist() {
     const id = this.cartId();
-    if (!id) return;
-    this.saveStored({ cartId: id, token: this.token(), items: this._items() });
+    const distritoId = this.distritoId();
+    if (!id || !distritoId) return;
+    this.saveStored({ cartId: id, distritoId, token: this.token(), items: this._items() });
   }
 
   private clearStored() {
     localStorage.removeItem(STORAGE_KEY);
     this.cartId.set(null);
+    this.distritoId.set(null);
     this.token.set(null);
     this._items.set([]);
     this.cupones.set([]);
