@@ -1,13 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { ClienteService } from '../../core/services/cliente.service';
 import { ClientePerfil } from '../../core/interfaces/cliente-perfil.interface';
 
 @Component({
   selector: 'app-profile',
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './profile.component.html',
 })
 export class ProfileComponent implements OnInit {
@@ -40,8 +40,8 @@ export class ProfileComponent implements OnInit {
         this.fechaNacimiento.set(perfil.fechaNacimiento ?? '');
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('No se pudo cargar tu perfil.');
+      error: (err) => {
+        this.error.set(this.mensaje(err, 'No se pudo cargar tu perfil.'));
         this.loading.set(false);
       },
     });
@@ -67,8 +67,8 @@ export class ProfileComponent implements OnInit {
           this.success.set('Datos guardados.');
           this.saving.set(false);
         },
-        error: () => {
-          this.error.set('No se pudo guardar tu perfil.');
+        error: (err) => {
+          this.error.set(this.mensaje(err, 'No se pudo guardar tu perfil.'));
           this.saving.set(false);
         },
       });
@@ -77,5 +77,11 @@ export class ProfileComponent implements OnInit {
   protected async cerrarSesion(): Promise<void> {
     await this.auth.logout();
     this.router.navigate(['/']);
+  }
+
+  private mensaje(err: unknown, porDefecto: string): string {
+    const error = err as { status?: number; error?: { mensaje?: string; message?: string } };
+    if (error?.status === 401) return 'Sesión no válida. Inicia sesión otra vez.';
+    return error?.error?.mensaje ?? error?.error?.message ?? porDefecto;
   }
 }

@@ -25,10 +25,16 @@ export class OrderDetailComponent implements OnInit {
         this.pedido.set(pedido);
         this.cargando.set(false);
       },
-      error: () => {
-        this.error.set('No encontramos ese pedido.');
+      error: (err) => {
+        this.error.set(this.mensaje(err, 'No encontramos ese pedido.'));
         this.cargando.set(false);
       },
     });
+  }
+
+  private mensaje(err: unknown, porDefecto: string): string {
+    const error = err as { status?: number; error?: { mensaje?: string; message?: string } };
+    if (error?.status === 401) return 'Sesión no válida. Inicia sesión otra vez.';
+    return error?.error?.mensaje ?? error?.error?.message ?? porDefecto;
   }
 }
